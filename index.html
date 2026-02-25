@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ETI Calculator for EMP201 Declarations</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a365d;
+            --secondary: #2d3748;
+            --accent: #38a169;
+            --warning: #d69e2e;
+            --error: #c53030;
+            --bg: #f7fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1a202c;
+            --text-secondary: #718096;
+            --border: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, #2c5282 100%);
+            color: white;
+            padding: 32px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .header .sars-ref {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 15px;
+            opacity: 0.85;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        /* Sections */
+        .section {
+            background: var(--card-bg);
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        /* File Upload */
+        .upload-zone {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 48px;
+            text-align: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            background: #fafbfc;
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--primary);
+            background: #ebf4ff;
+        }
+
+        .upload-zone i {
+            font-size: 48px;
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .upload-zone h3 {
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .upload-zone p {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .upload-zone .file-types {
+            margin-top: 12px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .upload-status {
+            display: none;
+            margin-top: 20px;
+            padding: 16px;
+            background: #f0fff4;
+            border-radius: 8px;
+            border: 1px solid var(--accent);
+        }
+
+        .upload-status.show {
+            display: block;
+        }
+
+        .upload-status.error {
+            background: #fff5f5;
+            border-color: var(--error);
+        }
+
+        .upload-status i {
+            font-size: 20px;
+            margin-right: 8px;
+        }
+
+        .upload-status.success i { color: var(--accent); }
+        .upload-status.error i { color: var(--error); }
+
+        /* Data Table */
+        .table-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .search-box {
+            display: flex;
+            align-items: center;
+            background: var(--bg);
+            border-radius: 4px;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+        }
+
+        .search-box i {
+            color: var(--text-secondary);
+            margin-right: 8px;
+        }
+
+        .search-box input {
+            border: none;
+            background: transparent;
+            outline: none;
+            font-size: 14px;
+            width: 250px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        thead {
+            background: var(--primary);
+            color: white;
+        }
+
+        th, td {
+            padding: 12px 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            user-select: none;
+        }
+
+        th:hover {
+            background: #2c5282;
+        }
+
+        th i {
+            margin-left: 6px;
+            opacity: 0.6;
+            font-size: 11px;
+        }
+
+        /* Safari user-select fix */
+        th {
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        tbody tr:hover {
+            background: #f7fafc;
+        }
+
+        tbody tr.editing {
+            background: #fffaf0;
+        }
+
+        /* Status Badges */
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .badge-yes {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .badge-no {
+            background: #fed7d7;
+            color: #822727;
+        }
+
+        .badge-warning {
+            background: #fefcbf;
+            color: #744210;
+        }
+
+        /* Action Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2c5282;
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4a5568;
+        }
+
+        .btn-success {
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #2f855a;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-icon {
+            padding: 6px;
+            border-radius: 4px;
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-icon:hover {
+            background: var(--bg);
+            color: var(--primary);
+        }
+
+        .btn-icon.delete:hover {
+            color: var(--error);
+            border-color: var(--error);
+        }
+
+        /* ETI Calculation Panel */
+        .calculation-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .calculation-controls select {
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 14px;
+            background: white;
+            min-width: 150px;
+        }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .summary-card {
+            background: var(--bg);
+            padding: 20px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .summary-card h4 {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .summary-card.highlight {
+            background: #ebf8ff;
+            border-left-color: var(--accent);
+        }
+
+        .summary-card.highlight .value {
+            color: var(--accent);
+        }
+
+        .summary-card.warning {
+            border-left-color: var(--warning);
+        }
+
+        .summary-card.warning .value {
+            color: var(--warning);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .pagination button {
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            background: white;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .pagination button:hover:not(:disabled) {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .pagination button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination .page-info {
+            padding: 0 16px;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        /* Export Section */
+        .export-buttons {
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .export-buttons .btn {
+            flex: 1;
+            min-width: 250px;
+            justify-content: center;
+            padding: 16px 24px;
+            font-size: 15px;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal h3 {
+            font-size: 18px;
+            margin-bottom: 20px;
+            color: var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: var(--text-primary);
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26,54,93,0.1);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            display: none;
+            margin-top: 16px;
+        }
+
+        .progress-container.show {
+            display: block;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--border);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-top: 8px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 48px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--text-secondary);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 22px;
+            }
+
+            .container {
+                padding: 12px;
+            }
+
+            .section {
+                padding: 16px;
+            }
+
+            .upload-zone {
+                padding: 24px;
+            }
+
+            .table-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-box input {
+                width: 100%;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .export-buttons .btn {
+                min-width: 100%;
+            }
+        }
+
+        /* Calculation Tooltip */
+        .calc-tooltip {
+            position: relative;
+            cursor: help;
+        }
+
+        .calc-tooltip:hover::after {
+            content: attr(data-formula);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--secondary);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            white-space: nowrap;
+            z-index: 10;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Hidden File Input */
+        #fileInput {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <h1><i class="fas fa-calculator"></i> ETI Calculator for EMP201 Declarations</h1>
+        <p class="sars-ref">In terms of the Employment Tax Incentive Act & SARS ETI Guidelines</p>
+        <p>Extract employee payroll data from SAGE PDF documents, calculate Employment Tax Incentive, and generate Excel outputs for EMP201 declarations.</p>
+    </header>
+
+    <div class="container">
+        <!-- File Upload Section -->
+        <section class="section">
+            <h2 class="section-title"><i class="fas fa-file-pdf"></i> Upload Payroll Register</h2>
+            <div class="upload-zone" id="uploadZone">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <h3>Drag & Drop PDF File Here</h3>
+                <p>or click to browse your files</p>
+                <div class="file-types">Supported format: PDF (SAGE Payroll Register)</div>
+            </div>
+            <input type="file" id="fileInput" accept=".pdf">
+
+            <div class="progress-container" id="progressContainer">
+                <div class="progress-bar">
+                    <div class="progress-bar-fill" id="progressBar" style="width: 0%"></div>
+                </div>
+                <p class="progress-text" id="progressText">Processing...</p>
+            </div>
+
+            <div class="upload-status" id="uploadStatus">
+                <i class="fas fa-check-circle"></i>
+                <span id="uploadStatusText"></span>
+            </div>
+
+            <!-- Manual Data Entry Button -->
+            <div style="margin-top: 20px; text-align: center;">
+                <button class="btn btn-secondary" onclick="openManualEntryModal()">
+                    <i class="fas fa-plus"></i> Enter Data Manually
+                </button>
+                <button class="btn btn-secondary" onclick="loadSampleData()">
+                    <i class="fas fa-database"></i> Load Sample Data
+                </button>
+            </div>
+        </section>
+
+        <!-- Employee Data Table Section -->
+        <section class="section" id="dataSection" style="display: none;">
+            <h2 class="section-title"><i class="fas fa-users"></i> Employee Data</h2>
+
+            <div class="table-controls">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="Search employees...">
+                </div>
+                <div>
+                    <span id="recordCount" style="color: var(--text-secondary); font-size: 14px;">0 employees</span>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th onclick="sortTable('employeeNumber')">Emp # <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTable('fullName')">Full Name <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTable('idNumber')">ID Number <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTable('dateOfBirth')">DOB <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTable('age')">Age <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTable('department')">Department <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTable('grossRemuneration')">Gross <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTable('paye')">PAYE <i class="fas fa-sort"></i></th>
+                            <th onclick="sortTable('hoursWorked')">Hours <i class="fas fa-sort"></i></th>
+                            <th>ETI Qualifying</th>
+                            <th>ETI Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="employeeTableBody">
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination" id="pagination">
+            </div>
+        </section>
+
+        <!-- ETI Calculation Section -->
+        <section class="section" id="calculationSection" style="display: none;">
+            <h2 class="section-title"><i class="fas fa-calculator"></i> ETI Calculation</h2>
+
+            <div class="calculation-controls">
+                <select id="monthSelect">
+                    <option value="1">January</option>
+                    <option value="2">February</option>
+                    <option value="3">March</option>
+                    <option value="4">April</option>
+                    <option value="5">May</option>
+                    <option value="6">June</option>
+                    <option value="7">July</option>
+                    <option value="8">August</option>
+                    <option value="9">September</option>
+                    <option value="10">October</option>
+                    <option value="11">November</option>
+                    <option value="12">December</option>
+                </select>
+                <select id="yearSelect">
+                </select>
+                <button class="btn btn-primary" onclick="calculateETI()">
+                    <i class="fas fa-calculator"></i> Calculate ETI
+                </button>
+            </div>
+
+            <div class="summary-grid" id="summaryGrid">
+                <div class="summary-card">
+                    <h4>Total Employees</h4>
+                    <div class="value" id="totalEmployees">0</div>
+                </div>
+                <div class="summary-card highlight">
+                    <h4>Qualifying Employees</h4>
+                    <div class="value" id="qualifyingEmployees">0</div>
+                </div>
+                <div class="summary-card">
+                    <h4>Total Gross Remuneration</h4>
+                    <div class="value" id="totalGross">R0</div>
+                </div>
+                <div class="summary-card highlight">
+                    <h4>Total Calculated ETI</h4>
+                    <div class="value" id="totalETI">R0</div>
+                </div>
+                <div class="summary-card">
+                    <h4>Total PAYE Liability</h4>
+                    <div class="value" id="totalPAYE">R0</div>
+                </div>
+                <div class="summary-card warning">
+                    <h4>ETI Claimable (after PAYE limit)</h4>
+                    <div class="value" id="etiClaimable">R0</div>
+                </div>
+            </div>
+
+            <h3 style="font-size: 16px; margin: 20px 0 12px; color: var(--primary);">Calculation Details</h3>
+            <div class="table-container" style="max-height: 400px; overflow-y: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Gross</th>
+                            <th>Age</th>
+                            <th>Hours</th>
+                            <th>Qualifying</th>
+                            <th>Base ETI</th>
+                            <th>Limitations</th>
+                            <th>Final ETI</th>
+                        </tr>
+                    </thead>
+                    <tbody id="calculationTableBody">
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Export Section -->
+        <section class="section" id="exportSection" style="display: none;">
+            <h2 class="section-title"><i class="fas fa-file-excel"></i> Export Data</h2>
+            <div class="export-buttons">
+                <button class="btn btn-success" onclick="exportEmployeeMaster()">
+                    <i class="fas fa-user-friends"></i> Export Employee Master Data
+                </button>
+                <button class="btn btn-success" onclick="exportMonthlyETI()">
+                    <i class="fas fa-calendar-alt"></i> Export Monthly ETI Calculation
+                </button>
+            </div>
+        </section>
+    </div>
+
+    <!-- Manual Entry Modal -->
+    <div class="modal-overlay" id="manualEntryModal">
+        <div class="modal">
+            <h3><i class="fas fa-user-plus"></i> Add Employee</h3>
+            <form id="employeeForm">
+                <div class="form-group">
+                    <label>Employee Number</label>
+                    <input type="text" id="empNumber" required>
+                </div>
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="empName" required>
+                </div>
+                <div class="form-group">
+                    <label>ID Number (13 digits)</label>
+                    <input type="text" id="empID" maxlength="13" required>
+                </div>
+                <div class="form-group">
+                    <label>Date of Birth</label>
+                    <input type="date" id="empDOB" required>
+                </div>
+                <div class="form-group">
+                    <label>Department</label>
+                    <input type="text" id="empDept">
+                </div>
+                <div class="form-group">
+                    <label>Gross Remuneration (R)</label>
+                    <input type="number" id="empGross" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>PAYE Deducted (R)</label>
+                    <input type="number" id="empPAYE" step="0.01" required>
+                </div>
+                <div class="form-group">
+                    <label>UIF (R)</label>
+                    <input type="number" id="empUIF" step="0.01" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Hours Worked</label>
+                    <input type="number" id="empHours" value="160">
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="closeManualEntryModal()">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Add Employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Configure PDF.js worker
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        // Global state
+        let employees = [];
+        let filteredEmployees = [];
+        let currentPage = 1;
+        let pageSize = 50;
+        let sortColumn = 'employeeNumber';
+        let sortDirection = 'asc';
+        let taxYear = new Date().getFullYear();
+
+        // Initialize year select
+        function initYearSelect() {
+            const yearSelect = document.getElementById('yearSelect');
+            const currentYear = new Date().getFullYear();
+            for (let year = currentYear; year >= currentYear - 5; year--) {
+                const option = document.createElement('option');
+                option.value = year;
+                option.textContent = year;
+                yearSelect.appendChild(option);
+            }
+        }
+
+        // Format currency
+        function formatCurrency(amount) {
+            return 'R' + amount.toLocaleString('en-ZA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        // Calculate age from ID number or DOB
+        function calculateAge(identifier, dobString, taxYear) {
+            // Try to extract age from ID number first (format: YYMMDDNNNNNNN)
+            if (identifier && identifier.length === 13 && /^\d{13}$/.test(identifier)) {
+                const yearPart = parseInt(identifier.substring(0, 2));
+                const currentYear = taxYear;
+                let birthYear = yearPart < 50 ? 2000 + yearPart : 1900 + yearPart;
+                const month = parseInt(identifier.substring(2, 4));
+                if (month > 12) birthYear = yearPart < 50 ? 2000 + yearPart : 1900 + yearPart;
+                // Age as of Feb 28 of tax year
+                const taxYearEnd = new Date(taxYear, 1, 28); // Feb 28
+                const birthDate = new Date(birthYear, month - 1, parseInt(identifier.substring(4, 6)));
+                let age = taxYearEnd.getFullYear() - birthDate.getFullYear();
+                const m = taxYearEnd.getMonth() - birthDate.getMonth();
+                if (m < 0 || (m === 0 && taxYearEnd.getDate() < birthDate.getDate())) {
+                    age--;
+                }
+                return age;
+            }
+
+            // Use DOB string if provided
+            if (dobString) {
+                const dob = new Date(dobString);
+                const taxYearEnd = new Date(taxYear, 1, 28);
+                let age = taxYearEnd.getFullYear() - dob.getFullYear();
+                const m = taxYearEnd.getMonth() - dob.getMonth();
+                if (m < 0 || (m === 0 && taxYearEnd.getDate() < dob.getDate())) {
+                    age--;
+                }
+                return age;
+            }
+
+            return 0;
+        }
+
+        // Validate South African ID
+        function validateSAID(idNumber) {
+            if (!idNumber || idNumber.length !== 13) return false;
+            if (!/^\d{13}$/.test(idNumber)) return false;
+
+            // Luhn algorithm check
+            let sum = 0;
+            for (let i = 0; i < 13; i++) {
+                let digit = parseInt(idNumber[i]);
+                if (i % 2 === 0) {
+                    sum += digit;
+                } else {
+                    let doubled = digit * 2;
+                    sum += doubled > 9 ? doubled - 9 : doubled;
+                }
+            }
+            return sum % 10 === 0;
+        }
+
+        // Calculate ETI according to SARS formula
+        function calculateETIAmount(grossRemuneration, age, hoursWorked, cumulativeETI, monthsEmployed) {
+            // Check age eligibility (18-29)
+            if (age < 18 || age > 29) {
+                return { amount: 0, reason: 'Age not qualifying (must be 18-29)' };
+            }
+
+            // Check hours eligibility (>20 hours)
+            if (hoursWorked <= 20) {
+                return { amount: 0, reason: 'Hours not qualifying (must be >20)' };
+            }
+
+            // Check 24-month maximum
+            if (cumulativeETI >= 24000) {
+                return { amount: 0, reason: '24-month maximum reached' };
+            }
+
+            // Calculate base ETI based on remuneration
+            let baseETI = 0;
+            let formula = '';
+
+            if (grossRemuneration <= 2000) {
+                baseETI = 0.5 * (2000 - grossRemuneration) + 1000;
+                formula = '0.5 × (R2,000 - R' + grossRemuneration.toFixed(2) + ') + R1,000';
+            } else if (grossRemuneration <= 4000) {
+                baseETI = 0.25 * (4000 - grossRemuneration);
+                formula = '0.25 × (R4,000 - R' + grossRemuneration.toFixed(2) + ')';
+            } else if (grossRemuneration <= 6000) {
+                baseETI = 0.125 * (6000 - grossRemuneration);
+                formula = '0.125 × (RR6,000 - R' + grossRemuneration.toFixed(2) + ')';
+            } else {
+                return { amount: 0, reason: 'Above R6,000 threshold' };
+            }
+
+            // Cap at R1000 per month
+            if (baseETI > 1000) {
+                baseETI = 1000;
+                formula = 'Capped at R1,000';
+            }
+
+            // Proportional reduction for part-time
+            let hoursMultiplier = hoursWorked / 160;
+            if (hoursMultiplier < 1) {
+                baseETI = baseETI * hoursMultiplier;
+                formula += ` × ${hoursWorked}/160 (part-time)`;
+            }
+
+            // Check remaining allocation
+            const remaining = 24000 - cumulativeETI;
+            if (baseETI > remaining) {
+                baseETI = remaining;
+                formula += ' (limited to remaining R24,000)';
+            }
+
+            return { amount: baseETI, reason: formula };
+        }
+
+        // File upload handling
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        async function handleFile(file) {
+            if (!file.name.toLowerCase().endsWith('.pdf')) {
+                showUploadStatus('Please upload a PDF file', true);
+                return;
+            }
+
+            const progressContainer = document.getElementById('progressContainer');
+            const progressBar = document.getElementById('progressBar');
+            const progressText = document.getElementById('progressText');
+
+            progressContainer.classList.add('show');
+            progressBar.style.width = '0%';
+            progressText.textContent = 'Loading PDF...';
+
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                progressBar.style.width = '30%';
+                progressText.textContent = 'Parsing PDF...';
+
+                const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+                let fullText = '';
+
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    progressText.textContent = `Extracting page ${i} of ${pdf.numPages}...`;
+                    const page = await pdf.getPage(i);
+                    const textContent = await page.getTextContent();
+                    const pageText = textContent.items.map(item => item.str).join(' ');
+                    fullText += pageText + '\n';
+                    progressBar.style.width = (30 + (i / pdf.numPages) * 40) + '%';
+                }
+
+                progressText.textContent = 'Processing extracted data...';
+                progressBar.style.width = '80%';
+
+                // Parse the extracted text
+                const parsedEmployees = parsePDFText(fullText);
+
+                if (parsedEmployees.length === 0) {
+                    progressContainer.classList.remove('show');
+                    showUploadStatus('Could not extract employee data from this PDF. Please enter data manually.', true);
+                    return;
+                }
+
+                employees = parsedEmployees;
+                filteredEmployees = [...employees];
+
+                progressBar.style.width = '100%';
+                progressText.textContent = 'Complete!';
+
+                setTimeout(() => {
+                    progressContainer.classList.remove('show');
+                    showUploadStatus(`Successfully extracted ${employees.length} employee records from ${file.name}`);
+                    showDataSections();
+                    renderTable();
+                }, 500);
+
+            } catch (error) {
+                console.error('PDF parsing error:', error);
+                progressContainer.classList.remove('show');
+                showUploadStatus('Error processing PDF: ' + error.message, true);
+            }
+        }
+
+        function showUploadStatus(message, isError = false) {
+            const status = document.getElementById('uploadStatus');
+            const text = document.getElementById('uploadStatusText');
+            status.classList.remove('show', 'error', 'success');
+            status.classList.add('show');
+            if (isError) {
+                status.classList.add('error');
+                text.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+            } else {
+                status.classList.add('success');
+                text.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
+            }
+        }
+
+        function parsePDFText(text) {
+            const parsed = [];
+
+            // Try to find patterns that look like employee data
+            // This is a simplified parser - in production, you'd need more sophisticated logic
+            const lines = text.split(/\n|\r/).filter(line => line.trim());
+
+            // Common SAGE payroll patterns
+            const patterns = {
+                employeeNumber: /(\d{4,6})\s{1,3}/,
+                idNumber: /(\d{13})/,
+                grossRemuneration: /(?:R\s*)?([\d,]+\.\d{2})/,
+                paye: /(?:PAYE|PAY\s*E)\s*:?\s*(R\s*)?([\d,]+\.\d{2})?/i
+            };
+
+            // Simple extraction - look for lines with ID numbers
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i];
+
+                // Look for South African ID numbers (13 digits)
+                const idMatch = line.match(/(\d{13})/);
+                if (idMatch) {
+                    const idNumber = idMatch[1];
+
+                    // Try to extract name from nearby lines
+                    let name = '';
+                    for (let j = Math.max(0, i - 3); j <= Math.min(lines.length - 1, i + 3); j++) {
+                        if (j !== i && lines[j].length > 3 && !lines[j].match(/^\d{13}$/)) {
+                            const potentialName = lines[j].replace(/[\d\-\/]/g, '').trim();
+                            if (potentialName.length > 2 && potentialName.length < 50) {
+                                name = potentialName;
+                                break;
+                            }
+                        }
+                    }
+
+                    // Look for salary/gross in nearby context
+                    let gross = 0;
+                    let paye = 0;
+                    let uif = 0;
+                    let hours = 160;
+
+                    // Search within nearby lines for amounts
+                    for (let j = Math.max(0, i - 5); j <= Math.min(lines.length - 1, i + 5); j++) {
+                        const contextLine = lines[j];
+
+                        // Look for gross remuneration
+                        const grossMatch = contextLine.match(/(?:GROSS|BASIC|SALARY)[\s:]*R?\s*([\d,]+\.\d{2})/i);
+                        if (grossMatch) {
+                            gross = parseFloat(grossMatch[1].replace(/,/g, ''));
+                        }
+
+                        // Look for PAYE
+                        const payeMatch = contextLine.match(/(?:PAYE|TAX)[\s:]*R?\s*([\d,]+\.\d{2})/i);
+                        if (payeMatch) {
+                            paye = parseFloat(payeMatch[1].replace(/,/g, ''));
+                        }
+
+                        // Look for UIF
+                        const uifMatch = contextLine.match(/(?:UIF)[\s:]*R?\s*([\d,]+\.\d{2})/i);
+                        if (uifMatch) {
+                            uif = parseFloat(uifMatch[1].replace(/,/g, ''));
+                        }
+                    }
+
+                    // Only add if we have at least ID and some financial data
+                    if (gross > 0) {
+                        parsed.push({
+                            employeeNumber: idNumber.substring(0, 6),
+                            fullName: name || 'Unknown',
+                            idNumber: idNumber,
+                            dateOfBirth: '', // Will be calculated from ID
+                            age: calculateAge(idNumber, '', taxYear),
+                            employmentStatus: 'Permanent',
+                            department: '',
+                            grossRemuneration: gross,
+                            overtime: 0,
+                            allowances: 0,
+                            bonuses: 0,
+                            paye: paye,
+                            uif: uif,
+                            sdl: 0,
+                            pension: 0,
+                            medicalAid: 0,
+                            hoursWorked: hours,
+                            etiQualifying: false,
+                            etiAmount: 0,
+                            cumulativeETI: 0,
+                            monthsEmployed: 0
+                        });
+                    }
+                }
+            }
+
+            return parsed;
+        }
+
+        function showDataSections() {
+            document.getElementById('dataSection').style.display = 'block';
+            document.getElementById('calculationSection').style.display = 'block';
+            document.getElementById('exportSection').style.display = 'block';
+        }
+
+        // Table rendering
+        function renderTable() {
+            const tbody = document.getElementById('employeeTableBody');
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+
+            filteredEmployees = employees.filter(emp => {
+                if (!searchTerm) return true;
+                return emp.fullName.toLowerCase().includes(searchTerm) ||
+                       emp.idNumber.includes(searchTerm) ||
+                       emp.employeeNumber.toLowerCase().includes(searchTerm) ||
+                       emp.department.toLowerCase().includes(searchTerm);
+            });
+
+            // Sort
+            filteredEmployees.sort((a, b) => {
+                let aVal = a[sortColumn];
+                let bVal = b[sortColumn];
+
+                if (typeof aVal === 'string') {
+                    aVal = aVal.toLowerCase();
+                    bVal = bVal.toLowerCase();
+                }
+
+                if (sortDirection === 'asc') {
+                    return aVal > bVal ? 1 : -1;
+                } else {
+                    return aVal < bVal ? 1 : -1;
+                }
+            });
+
+            // Paginate
+            const totalPages = Math.ceil(filteredEmployees.length / pageSize);
+            const start = (currentPage - 1) * pageSize;
+            const end = start + pageSize;
+            const pageData = filteredEmployees.slice(start, end);
+
+            tbody.innerHTML = pageData.map((emp, index) => `
+                <tr>
+                    <td>${emp.employeeNumber}</td>
+                    <td>${emp.fullName}</td>
+                    <td>${emp.idNumber}</td>
+                    <td>${emp.dateOfBirth || 'From ID'}</td>
+                    <td>${emp.age}</td>
+                    <td>${emp.department}</td>
+                    <td>${formatCurrency(emp.grossRemuneration)}</td>
+                    <td>${formatCurrency(emp.paye)}</td>
+                    <td>${emp.hoursWorked}</td>
+                    <td>
+                        <span class="badge ${emp.etiQualifying ? 'badge-yes' : 'badge-no'}">
+                            ${emp.etiQualifying ? 'Yes' : 'No'}
+                        </span>
+                    </td>
+                    <td>${formatCurrency(emp.etiAmount)}</td>
+                    <td>
+                        <button class="btn-icon" onclick="editEmployee(${start + index})" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn-icon delete" onclick="deleteEmployee(${start + index})" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Update record count
+            document.getElementById('recordCount').textContent = `${filteredEmployees.length} employees`;
+
+            // Render pagination
+            renderPagination(totalPages);
+        }
+
+        function renderPagination(totalPages) {
+            const pagination = document.getElementById('pagination');
+
+            if (totalPages <= 1) {
+                pagination.innerHTML = '';
+                return;
+            }
+
+            let html = `
+                <button ${currentPage === 1 ? 'disabled' : ''} onclick="goToPage(${currentPage - 1})">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+            `;
+
+            for (let i = 1; i <= totalPages; i++) {
+                if (i === 1 || i === totalPages || (i >= currentPage - 1 && i <= currentPage + 1)) {
+                    html += `<button class="${i === currentPage ? 'active' : ''}" onclick="goToPage(${i})">${i}</button>`;
+                } else if (i === currentPage - 2 || i === currentPage + 2) {
+                    html += `<span class="page-info">...</span>`;
+                }
+            }
+
+            html += `
+                <button ${currentPage === totalPages ? 'disabled' : ''} onclick="goToPage(${currentPage + 1})">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            `;
+
+            pagination.innerHTML = html;
+        }
+
+        function goToPage(page) {
+            currentPage = page;
+            renderTable();
+        }
+
+        function sortTable(column) {
+            if (sortColumn === column) {
+                sortDirection = sortDirection === 'asc' ? 'desc' : 'asc';
+            } else {
+                sortColumn = column;
+                sortDirection = 'asc';
+            }
+            renderTable();
+        }
+
+        document.getElementById('searchInput').addEventListener('input', () => {
+            currentPage = 1;
+            renderTable();
+        });
+
+        // Delete employee
+        function deleteEmployee(index) {
+            if (confirm('Are you sure you want to delete this employee?')) {
+                employees.splice(index, 1);
+                renderTable();
+            }
+        }
+
+        // Edit employee
+        function editEmployee(index) {
+            const emp = employees[index];
+            document.getElementById('empNumber').value = emp.employeeNumber;
+            document.getElementById('empName').value = emp.fullName;
+            document.getElementById('empID').value = emp.idNumber;
+            document.getElementById('empDOB').value = emp.dateOfBirth;
+            document.getElementById('empDept').value = emp.department;
+            document.getElementById('empGross').value = emp.grossRemuneration;
+            document.getElementById('empPAYE').value = emp.paye;
+            document.getElementById('empUIF').value = emp.uif;
+            document.getElementById('empHours').value = emp.hoursWorked;
+
+            employees.splice(index, 1);
+
+            document.getElementById('manualEntryModal').classList.add('show');
+        }
+
+        // Manual entry modal
+        function openManualEntryModal() {
+            document.getElementById('employeeForm').reset();
+            document.getElementById('manualEntryModal').classList.add('show');
+        }
+
+        function closeManualEntryModal() {
+            document.getElementById('manualEntryModal').classList.remove('show');
+        }
+
+        document.getElementById('employeeForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const idNumber = document.getElementById('empID').value;
+            const dobString = document.getElementById('empDOB').value;
+
+            const newEmployee = {
+                employeeNumber: document.getElementById('empNumber').value,
+                fullName: document.getElementById('empName').value,
+                idNumber: idNumber,
+                dateOfBirth: dobString,
+                age: calculateAge(idNumber, dobString, taxYear),
+                employmentStatus: 'Permanent',
+                department: document.getElementById('empDept').value,
+                grossRemuneration: parseFloat(document.getElementById('empGross').value) || 0,
+                overtime: 0,
+                allowances: 0,
+                bonuses: 0,
+                paye: parseFloat(document.getElementById('empPAYE').value) || 0,
+                uif: parseFloat(document.getElementById('empUIF').value) || 0,
+                sdl: 0,
+                pension: 0,
+                medicalAid: 0,
+                hoursWorked: parseInt(document.getElementById('empHours').value) || 160,
+                etiQualifying: false,
+                etiAmount: 0,
+                cumulativeETI: 0,
+                monthsEmployed: 0
+            };
+
+            employees.push(newEmployee);
+            filteredEmployees = [...employees];
+
+            closeManualEntryModal();
+            showDataSections();
+            renderTable();
+
+            showUploadStatus(`Added employee: ${newEmployee.fullName}`);
+        });
+
+        // Load sample data
+        function loadSampleData() {
+            employees = [
+                {
+                    employeeNumber: 'EMP001',
+                    fullName: 'John Smith',
+                    idNumber: '9501015123089',
+                    dateOfBirth: '1995-01-01',
+                    age: 29,
+                    employmentStatus: 'Permanent',
+                    department: 'IT',
+                    grossRemuneration: 15000,
+                    overtime: 0,
+                    allowances: 2000,
+                    bonuses: 0,
+                    paye: 2500,
+                    uif: 150,
+                    sdl: 150,
+                    pension: 1500,
+                    medicalAid: 800,
+                    hoursWorked: 160,
+                    etiQualifying: false,
+                    etiAmount: 0,
+                    cumulativeETI: 0,
+                    monthsEmployed: 24
+                },
+                {
+                    employeeNumber: 'EMP002',
+                    fullName: 'Sarah Johnson',
+                    idNumber: '9805015123089',
+                    dateOfBirth: '1998-05-01',
+                    age: 26,
+                    employmentStatus: 'Permanent',
+                    department: 'Sales',
+                    grossRemuneration: 8500,
+                    overtime: 500,
+                    allowances: 1000,
+                    bonuses: 0,
+                    paye: 1200,
+                    uif: 100,
+                    sdl: 95,
+                    pension: 500,
+                    medicalAid: 0,
+                    hoursWorked: 160,
+                    etiQualifying: true,
+                    etiAmount: 0,
+                    cumulativeETI: 12000,
+                    monthsEmployed: 18
+                },
+                {
+                    employeeNumber: 'EMP003',
+                    fullName: 'Michael Brown',
+                    idNumber: '9902015123089',
+                    dateOfBirth: '1999-02-02',
+                    age: 25,
+                    employmentStatus: 'Permanent',
+                    department: 'Marketing',
+                    grossRemuneration: 12000,
+                    overtime: 0,
+                    allowances: 1500,
+                    bonuses: 0,
+                    paye: 1800,
+                    uif: 130,
+                    sdl: 120,
+                    pension: 900,
+                    medicalAid: 600,
+                    hoursWorked: 160,
+                    etiQualifying: false,
+                    etiAmount: 0,
+                    cumulativeETI: 0,
+                    monthsEmployed: 8
+                },
+                {
+                    employeeNumber: 'EMP004',
+                    fullName: 'Emily Davis',
+                    idNumber: '0101015123089',
+                    dateOfBirth: '2001-01-01',
+                    age: 23,
+                    employmentStatus: 'Part-time',
+                    department: 'Admin',
+                    grossRemuneration: 3500,
+                    overtime: 0,
+                    allowances: 0,
+                    bonuses: 0,
+                    paye: 280,
+                    uif: 35,
+                    sdl: 35,
+                    pension: 0,
+                    medicalAid: 0,
+                    hoursWorked: 80,
+                    etiQualifying: true,
+                    etiAmount: 0,
+                    cumulativeETI: 5000,
+                    monthsEmployed: 12
+                },
+                {
+                    employeeNumber: 'EMP005',
+                    fullName: 'David Wilson',
+                    idNumber: '9708015123089',
+                    dateOfBirth: '1997-08-01',
+                    age: 27,
+                    employmentStatus: 'Permanent',
+                    department: 'Finance',
+                    grossRemuneration: 25000,
+                    overtime: 2000,
+                    allowances: 3000,
+                    bonuses: 5000,
+                    paye: 8500,
+                    uif: 250,
+                    sdl: 280,
+                    pension: 3500,
+                    medicalAid: 1500,
+                    hoursWorked: 160,
+                    etiQualifying: false,
+                    etiAmount: 0,
+                    cumulativeETI: 0,
+                    monthsEmployed: 36
+                },
+                {
+                    employeeNumber: 'EMP006',
+                    fullName: 'Lisa Anderson',
+                    idNumber: '0205015123089',
+                    dateOfBirth: '2002-05-01',
+                    age: 22,
+                    employmentStatus: 'Permanent',
+                    department: 'HR',
+                    grossRemuneration: 5500,
+                    overtime: 200,
+                    allowances: 500,
+                    bonuses: 0,
+                    paye: 450,
+                    uif: 57,
+                    sdl: 57,
+                    pension: 0,
+                    medicalAid: 0,
+                    hoursWorked: 160,
+                    etiQualifying: true,
+                    etiAmount: 0,
+                    cumulativeETI: 8000,
+                    monthsEmployed: 10
+                },
+                {
+                    employeeNumber: 'EMP007',
+                    fullName: 'James Taylor',
+                    idNumber: '9603015123089',
+                    dateOfBirth: '1996-03-03',
+                    age: 28,
+                    employmentStatus: 'Permanent',
+                    department: 'Operations',
+                    grossRemuneration: 18000,
+                    overtime: 1500,
+                    allowances: 2000,
+                    bonuses: 0,
+                    paye: 3200,
+                    uif: 195,
+                    sdl: 195,
+                    pension: 2000,
+                    medicalAid: 1000,
+                    hoursWorked: 160,
+                    etiQualifying: false,
+                    etiAmount: 0,
+                    cumulativeETI: 0,
+                    monthsEmployed: 20
+                },
+                {
+                    employeeNumber: 'EMP008',
+                    fullName: 'Sophie Martin',
+                    idNumber: '0009015123089',
+                    dateOfBirth: '2000-09-01',
+                    age: 24,
+                    employmentStatus: 'Part-time',
+                    department: 'Support',
+                    grossRemuneration: 4200,
+                    overtime: 0,
+                    allowances: 0,
+                    bonuses: 0,
+                    paye: 350,
+                    uif: 42,
+                    sdl: 42,
+                    pension: 0,
+                    medicalAid: 0,
+                    hoursWorked: 100,
+                    etiQualifying: true,
+                    etiAmount: 0,
+                    cumulativeETI: 15000,
+                    monthsEmployed: 15
+                }
+            ];
+
+            filteredEmployees = [...employees];
+
+            showDataSections();
+            renderTable();
+            showUploadStatus('Sample data loaded - 8 employees');
+        }
+
+        // Calculate ETI
+        function calculateETI() {
+            const year = parseInt(document.getElementById('yearSelect').value);
+            const month = parseInt(document.getElementById('monthSelect').value);
+
+            taxYear = year;
+
+            let totalEmployees = employees.length;
+            let qualifyingEmployees = 0;
+            let totalGross = 0;
+            let totalCalculatedETI = 0;
+            let totalPAYE = 0;
+            let etiClaimable = 0;
+
+            const calculationRows = [];
+
+            employees.forEach(emp => {
+                // Recalculate age for selected tax year
+                emp.age = calculateAge(emp.idNumber, emp.dateOfBirth, year);
+                emp.grossRemuneration = emp.grossRemuneration || 0;
+                emp.paye = emp.paye || 0;
+                emp.hoursWorked = emp.hoursWorked || 160;
+
+                totalGross += emp.grossRemuneration;
+                totalPAYE += emp.paye;
+
+                // Calculate ETI
+                const etiResult = calculateETIAmount(
+                    emp.grossRemuneration,
+                    emp.age,
+                    emp.hoursWorked,
+                    emp.cumulativeETI,
+                    emp.monthsEmployed
+                );
+
+                emp.etiAmount = etiResult.amount;
+                emp.etiQualifying = etiResult.amount > 0;
+
+                if (emp.etiQualifying) {
+                    qualifyingEmployees++;
+                    emp.cumulativeETI += etiResult.amount;
+                }
+
+                totalCalculatedETI += etiResult.amount;
+
+                // PAYE limitation
+                let finalETI = etiResult.amount;
+                let limitation = '';
+
+                if (etiResult.amount > emp.paye) {
+                    finalETI = emp.paye;
+                    limitation = 'Limited to PAYE (R' + (emp.paye - etiResult.amount).toFixed(2) + ' excess)';
+                }
+
+                if (emp.cumulativeETI >= 24000) {
+                    limitation = '24-month maximum reached';
+                    finalETI = 0;
+                }
+
+                etiClaimable += finalETI;
+
+                calculationRows.push(`
+                    <tr>
+                        <td>${emp.fullName}</td>
+                        <td>${formatCurrency(emp.grossRemuneration)}</td>
+                        <td>${emp.age}</td>
+                        <td>${emp.hoursWorked}</td>
+                        <td><span class="badge ${emp.etiQualifying ? 'badge-yes' : 'badge-no'}">${emp.etiQualifying ? 'Yes' : 'No'}</span></td>
+                        <td>${formatCurrency(etiResult.amount)}</td>
+                        <td>${limitation || '-'}</td>
+                        <td><strong>${formatCurrency(finalETI)}</strong></td>
+                    </tr>
+                `);
+            });
+
+            // Update summary
+            document.getElementById('totalEmployees').textContent = totalEmployees;
+            document.getElementById('qualifyingEmployees').textContent = qualifyingEmployees;
+            document.getElementById('totalGross').textContent = formatCurrency(totalGross);
+            document.getElementById('totalETI').textContent = formatCurrency(totalCalculatedETI);
+            document.getElementById('totalPAYE').textContent = formatCurrency(totalPAYE);
+            document.getElementById('etiClaimable').textContent = formatCurrency(etiClaimable);
+
+            // Update calculation table
+            document.getElementById('calculationTableBody').innerHTML = calculationRows.join('');
+
+            // Re-render main table
+            renderTable();
+
+            showUploadStatus(`ETI calculated for ${month}/${year}: ${formatCurrency(etiClaimable)} claimable`);
+        }
+
+        // Export Employee Master Data
+        function exportEmployeeMaster() {
+            if (employees.length === 0) {
+                alert('No employee data to export');
+                return;
+            }
+
+            const data = employees.map(emp => ({
+                'Employee Number': emp.employeeNumber,
+                'Full Name': emp.fullName,
+                'ID Number': emp.idNumber,
+                'Date of Birth': emp.dateOfBirth,
+                'Age': emp.age,
+                'Employment Status': emp.employmentStatus,
+                'Department': emp.department,
+                'Gross Remuneration': emp.grossRemuneration,
+                'Overtime': emp.overtime,
+                'Allowances': emp.allowances,
+                'Bonuses': emp.bonuses,
+                'PAYE': emp.paye,
+                'UIF': emp.uif,
+                'SDL': emp.sdl,
+                'Pension': emp.pension,
+                'Medical Aid': emp.medicalAid,
+                'Hours Worked': emp.hoursWorked,
+                'Cumulative ETI': emp.cumulativeETI,
+                'Months Employed': emp.monthsEmployed
+            }));
+
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Employee Master Data');
+
+            const filename = `ETI_Employee_Master_${new Date().toISOString().split('T')[0]}.xlsx`;
+            XLSX.writeFile(wb, filename);
+
+            showUploadStatus(`Exported ${employees.length} employees to ${filename}`);
+        }
+
+        // Export Monthly ETI Calculation
+        function exportMonthlyETI() {
+            if (employees.length === 0) {
+                alert('No data to export');
+                return;
+            }
+
+            const year = document.getElementById('yearSelect').value;
+            const month = document.getElementById('monthSelect').options[document.getElementById('monthSelect').selectedIndex].text;
+
+            const data = employees.map(emp => ({
+                'Employee Number': emp.employeeNumber,
+                'Full Name': emp.fullName,
+                'ID Number': emp.idNumber,
+                'Age': emp.age,
+                'Department': emp.department,
+                'Gross Remuneration': emp.grossRemuneration,
+                'Hours Worked': emp.hoursWorked,
+                'PAYE': emp.paye,
+                'ETI Qualifying': emp.etiQualifying ? 'Yes' : 'No',
+                'Calculated ETI': emp.etiAmount,
+                'Cumulative ETI': emp.cumulativeETI,
+                'Months Employed': emp.monthsEmployed
+            }));
+
+            // Add summary row
+            const totalGross = employees.reduce((sum, emp) => sum + emp.grossRemuneration, 0);
+            const totalPAYE = employees.reduce((sum, emp) => sum + emp.paye, 0);
+            const totalETI = employees.reduce((sum, emp) => sum + emp.etiAmount, 0);
+            const qualifying = employees.filter(emp => emp.etiQualifying).length;
+
+            data.push({});
+            data.push({
+                'Employee Number': 'SUMMARY',
+                'Full Name': '',
+                'ID Number': '',
+                'Age': '',
+                'Department': '',
+                'Gross Remuneration': totalGross,
+                'Hours Worked': '',
+                'PAYE': totalPAYE,
+                'ETI Qualifying': `${qualifying} of ${employees.length}`,
+                'Calculated ETI': totalETI,
+                'Cumulative ETI': '',
+                'Months Employed': ''
+            });
+
+            const ws = XLSX.utils.json_to_sheet(data);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Monthly ETI Calculation');
+
+            const filename = `ETI_Monthly_Calculation_${month}_${year}.xlsx`;
+            XLSX.writeFile(wb, filename);
+
+            showUploadStatus(`Exported monthly ETI calculation to ${filename}`);
+        }
+
+        // Initialize
+        initYearSelect();
+    </script>
+</body>
+</html>
